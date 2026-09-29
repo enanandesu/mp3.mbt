@@ -1,6 +1,6 @@
 # 测试结果与验收范围
 
-本页记录 2026-09-26 的完整验收基线及 2026-09-27 的补充验证，各次范围在下文注明。Windows 11 / Intel Core i9-14900HX 的完整参考环境见 [`tools/toolchain.lock.json`](../tools/toolchain.lock.json)。Linux/WSL 的独立工具链与执行范围、远程工作流执行记录见 [CI 说明](CI.md)；浏览器、native、wasm 的逐批性能及进程内存测量见 [性能记录](PERFORMANCE.md)。以下均为所列输入和配置的实测，不构成完整 ISO 认证或任意损坏字节安全性的证明。
+本页记录 2026-09-26 的完整验收基线、2026-09-27 的补充验证及 2026-09-29 至 30 日的固定上游 Layer III 输入扩展，各次范围在下文注明。Windows 11 / Intel Core i9-14900HX 的完整参考环境见 [`tools/toolchain.lock.json`](../tools/toolchain.lock.json)。Linux/WSL 的独立工具链与执行范围、远程工作流执行记录见 [CI 说明](CI.md)；浏览器、native、wasm 的逐批性能及进程内存测量见 [性能记录](PERFORMANCE.md)。以下结果只适用于注明的输入和配置，不构成完整 ISO 认证或任意损坏字节安全性的证明。
 
 ## 验收门槛
 
@@ -15,7 +15,7 @@
 | 异常与模糊回归 | 四后端各 **31/31** suites | 16 个固定异常文件、256 个随机输入、384 次位翻转、384 次截断、7 个 1 MiB 输入及四类已知恢复向量 |
 | 码率/声道矩阵 | 四后端各 **558/558** | 504 个完整语法流 + 54 个编码音频流，均比较 minimp3 和 FFmpeg；包含 126 个 Dual Channel 流 |
 
-四后端为 `native`、`wasm`、`wasm-gc`、`js`。2026-09-26，上表的完整集成门槛在 Windows 与同机 WSL2 Ubuntu 24.04 均通过；WSL 是另一操作系统环境，不代表独立硬件或裸机 Linux。默认 `python tools/validate_compatibility.py` 串行执行原参考门槛以及 ISO、鲁棒性和矩阵门槛；任一失败或超时均使整个命令失败。
+四后端为 `native`、`wasm`、`wasm-gc`、`js`。2026-09-26，上表的完整集成门槛在 Windows 与同机 WSL2 Ubuntu 24.04 均通过；WSL 是另一操作系统环境，不代表独立硬件或裸机 Linux。当前默认 `python tools/validate_compatibility.py` 串行执行原参考门槛以及 ISO、鲁棒性、矩阵和固定上游 Layer III 输入门槛；任一失败或超时均使整个命令失败。新增门槛的执行状态单独见下文。
 
 ## ISO 子集与恢复
 
@@ -40,6 +40,16 @@
 兼容模式报告 EOF 丢弃字节、保留 emphasis、初始 reservoir 历史不足和声道变化。`sin1k0db` 的 215 字节起始非音频区域仍受既有初始扫描策略控制；两个缺历史帧保留 main data 而不产生 PCM。`he_mode` 保留每帧声道格式，不执行统一声道转换。诊断期望从压缩头和参考帧边界独立推导，不能以被测输出自行定义通过。
 
 native 对每个浮点样本执行数值比较。四后端附加测试按每帧两个独立 UInt 滚动哈希核验参考的全部 f32 位模式，且独立核对每帧偏移、采样率、声道、样本数和恢复事件顺序；它不替代 native 的逐样本误差门槛。
+
+## 2026-09-29 固定上游 Layer III 输入扩展
+
+[`tests/upstream_layer3_manifest.json`](../tests/upstream_layer3_manifest.json) 列出固定 minimp3 提交中全部名称以 `l3-` 或 `M2L3_` 开头的 **36** 个 `.bit` 输入：原语料已有 26 个，本次补入 10 个。脚本校验清单完整性、原有与新增输入的 SHA-256；指定 `--verify-upstream target/upstream/minimp3` 时，还逐字节比对该提交的干净上游检出。36 是这两个名称前缀的固定输入清单，不是 ISO 官方向量总数，也不表示 36 项都以相同方式验收 PCM。
+
+新增的 10 项中，`id3v1`、`id3v2`、`sin1k0db_lame_vbrtag` 与三个单帧 VBR tag 输入共 **6** 项，严格和兼容模式的完整原始 f32 PCM 均与固定 minimp3 标量参考逐字节一致，并核对帧数、格式与偏移。三个 VBR tag 输入虽有上游 `.pcm` 文件长度为 0，原始帧解码仍产生 2304 个交织采样；带 LAME tag 的参考 `.pcm` 可能经 gapless 裁剪，不能代替完整原始帧参考。另 **4** 项（APE 尾标签两项、超出 free-format 搜索上限一项、仅含 ID3v2 标签一项）在两种模式中按冻结的错误契约拒绝；不将这些预期拒绝算作 PCM 一致。
+
+本地专项 `tools/validate_upstream_layer3.py` 的结果为 6 项原始 PCM 一致、4 项预期拒绝，新增 10 项在 `native`、`wasm`、`wasm-gc`、`js` 各 **10/10**。四后端测试对 6 项成功输入还核对完整 PCM 位模式的双滚动指纹、元数据、首末帧偏移和偏移递增；完整逐帧偏移对照由 full 模式的 native 参考检查完成。对 4 项拒绝输入核对整段与分块错误。机器可读结果位于 `target/upstream-layer3-validation/results.json`。
+
+原语料中不属于上述 README 11 项的另 **7** 个正常上游完整流（`test45`、`test46` 和五个 `M2L3_` 流）已加入完整兼容性工作区的四后端整段 PCM 双滚动指纹检查。2026-09-30 本地完整 `python tools/validate_compatibility.py` 退出码为 0，这 7 项在四后端各 **7/7**，原 README 子集各 **11/11**，包含 8 个原有上游异常输入的鲁棒性套件各 **31/31**，新增专项各 **10/10**。因此固定上游输入按 11 + 7 + 8 + 10 = **36/36** 逐项进入本地完整门禁；原有异常项检查冻结的严格模式错误或零 PCM，并检查兼容模式的整段/分块一致性。各组验收强度不同，预期拒绝不计为 minimp3 PCM 一致。自动与手动 CI 的接入范围见 [CI 说明](CI.md)。
 
 ## 差分与鲁棒性
 
@@ -74,6 +84,7 @@ moon check
 moon test
 moon fmt --check
 python tools/validate_compatibility.py
+python tools/validate_upstream_layer3.py
 python tools/verify_mixed_8000.py
 python tools/test_mp3_to_wav.py
 node tools/test_browser_decode.mjs
@@ -83,6 +94,6 @@ python tools/benchmark_memory.py
 node tools/benchmark_browser.mjs
 ```
 
-完整参考门槛先精确验证工具链和固定源码。`--skip-foundation` 仅用于同一轮已经通过基础验证的情况。也可独立运行 `validate_iso_layer3.py --require-all`、`validate_robustness.py` 和 `validate_matrix.py`；它们默认运行全部四后端。
+完整参考门槛先精确验证工具链和固定源码。`--skip-foundation` 仅用于同一轮已经通过基础验证的情况。也可独立运行 `validate_iso_layer3.py --require-all`、`validate_robustness.py`、`validate_matrix.py` 和 `validate_upstream_layer3.py`；它们默认运行全部四后端。需要逐字节核对上游来源时，先在 `target/upstream/minimp3` 检出清单指定的 minimp3 提交，再运行 `python tools/validate_upstream_layer3.py --verify-upstream target/upstream/minimp3`；默认命令仍校验仓库中全部 36 个输入的清单与哈希。
 
-机器可读结果写入 `target/iso-layer3/results.json`、`target/robustness-validation/results.json`、`target/matrix-validation/results.json` 及性能脚本各自的目录。浏览器依赖、CI 工作流、自托管参考 runner 的准备方式及远程执行记录统一见 [CI 说明](CI.md)。
+机器可读结果写入 `target/iso-layer3/results.json`、`target/upstream-layer3-validation/results.json`、`target/robustness-validation/results.json`、`target/matrix-validation/results.json` 及性能脚本各自的目录。浏览器依赖、CI 工作流、自托管参考 runner 的准备方式及远程执行记录统一见 [CI 说明](CI.md)。

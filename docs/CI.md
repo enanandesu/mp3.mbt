@@ -2,12 +2,12 @@
 
 仓库提供自动便携检查和手动完整参考验收两套独立门槛。2026-09-27（UTC+8）已核实：提交 [`058c499`](https://github.com/enanandesu/mp3.mbt/commit/058c499bdc1482be77893e5440894dd53a6d570b) 的 [Portable checks 运行 #36256727757](https://github.com/enanandesu/mp3.mbt/actions/runs/36256727757) 成功，包含 Linux 工具链安装、四后端检查与测试、格式、异常输入回归、WAV/JS 示例和 Chrome 交互测试。
 
-这是该提交的远端记录；后续状态以 [Actions 页面](https://github.com/enanandesu/mp3.mbt/actions) 为准。手动完整参考工作流尚无远端运行记录，其 Windows/WSL 本地验收证据见下文和[测试结果](TEST_RESULTS.md)。自动便携检查成功不等于完成了 self-hosted 的全部参考验收。
+这是该提交的远端记录；后续状态以 [Actions 页面](https://github.com/enanandesu/mp3.mbt/actions) 为准。2026-09-29 新增的固定上游 Layer III 检查不在该次远端运行内。手动完整参考工作流尚无远端运行记录，其此前的 Windows/WSL 本地验收证据见下文和[测试结果](TEST_RESULTS.md)。自动便携检查成功不等于完成了 self-hosted 的全部参考验收。
 
 | 工作流 | 触发方式 | 验证内容 |
 | --- | --- | --- |
-| `.github/workflows/checks.yml` | push、pull request、手动 | Ubuntu 24.04 上四后端 check/test、格式、固定异常输入及分块模糊回归、MP3→WAV、JS 桥接、Chrome 交互测试 |
-| `.github/workflows/reference.yml` | 手动 `workflow_dispatch` | 完整工具链哈希校验、固定 PCM 与 11 项 minimp3 ISO 子集、异常输入、码率与声道矩阵、示例、性能和内存 |
+| `.github/workflows/checks.yml` | push、pull request、手动 | Ubuntu 24.04 上四后端 check/test、格式、固定异常输入及分块模糊回归、36 项固定上游 Layer III 清单及其中新增 10 项的便携检查、MP3→WAV、JS 桥接、Chrome 交互测试 |
+| `.github/workflows/reference.yml` | 手动 `workflow_dispatch` | 完整工具链哈希校验、固定 PCM 与 11 项 minimp3 ISO 子集、新增上游输入的完整参考验收、原有另 7 项完整流的四后端 PCM 指纹、异常输入、码率与声道矩阵、示例、性能和内存 |
 
 完整参考工作流要求已经配置带有 `self-hosted`、`X64`、`mp3-reference` 及所选 `Windows` 或 `Linux` 标签的 runner。自动 push/PR 不依赖该 runner，也不会因为尚未注册 runner 而排队等待。工作流只读取仓库并上传测试结果，不发布包。两套工作流使用固定提交 SHA 的 GitHub Actions。
 
@@ -18,6 +18,14 @@
 自动 hosted CI 的 C 编译器与 Python 来自 GitHub 的 Ubuntu 镜像，会随镜像维护变化。因此 `validate_robustness.py --portable-tools` 使用明确的独立范围：仍严格检查 Moon、moonc、moonrun、moonfmt、core、Node 及 minimp3 哈希，同时把宿主 GCC、cc、ar 和 Python 的版本及 SHA-256 写入结果。此步骤只执行纯 MoonBit 解码器回归，不调用 FFmpeg/C PCM 参考，也不宣称完整参考环境匹配。完整 PCM 验收始终使用默认的全部工具校验。
 
 `--record` 仅用于主动审阅并建立新平台基线，不能当作绕过现有工具漂移的方法。修改解码器时，参考阈值和已冻结语料哈希仍保持独立约束。
+
+## 2026-09-29 上游 Layer III 覆盖接入
+
+固定提交中以 `l3-` 或 `M2L3_` 开头的 `.bit` 输入共 **36** 个，其中 26 个沿用原语料，10 个新增于 [`tests/upstream_layer3_manifest.json`](../tests/upstream_layer3_manifest.json)。自动便携工作流调用 `python3 tools/validate_upstream_layer3.py --portable-tools`：检查全部 36 个输入的清单与哈希，并在四后端执行新增 10 项用例；其中 6 项核对整段 PCM 位模式的双滚动指纹，4 项核对严格/兼容模式的预期错误及分块等价性。该模式不编译 C 参考，也不执行原始 f32 PCM 的逐样本比较。
+
+手动参考工作流通过 `python tools/validate_compatibility.py` 接入完整模式的 `validate_upstream_layer3.py`。完整模式从固定 minimp3 标量实现生成原始 f32 参考：新增 6 项在 native 的严格/兼容 API 中比较完整 PCM 和元数据，另 4 项核对冻结的预期拒绝。兼容性工作区还为原语料中不属于 README 11 项的 7 个正常上游完整流生成四后端 PCM 指纹测试。两个工作流均上传 `target/upstream-layer3-validation/results.json` 和后端日志；完整参考工作流仍上传原有参考结果。
+
+2026-09-30 本地完整 `validate_compatibility.py` 退出码为 0：README 的 11 项、另 7 个原有正常流、包含 8 个原有上游异常输入的鲁棒性套件、新增 10 项专项均在四后端通过。新增专项的 full 模式另确认 6 项完整原始 f32 PCM 一致、4 项预期拒绝。自动 hosted 工作流只对这 10 个新增项执行专项解码，原有 11 项和 7 项完整 PCM 差分由手动参考工作流执行；旧远端运行记录不包含这些新门槛。36 项是固定上游 Layer III 输入清单，不代表 ISO 官方全集或全部编码工具组合。
 
 ## Linux 本地复现
 

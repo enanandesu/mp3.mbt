@@ -108,6 +108,7 @@ let samples = audio.samples
 ## 已知边界
 
 - 不自动裁剪 Xing 帧、encoder delay 或 padding；CRC 字段会跳过，但不会校验。
+- 尾标签仅跳过 ID3v1 及其 TAG+ 扩展；APEv2 尾标签不在当前支持范围内，可能导致严格与兼容模式拒绝该输入。
 - 严格模式遇到历史不足、不完整帧或格式变化会报错。兼容模式仅恢复下述四类情况；中途损坏、开始输出后的历史不足、采样率或 MPEG 版本变化仍报错。
 - 8 kHz mixed block 使用有界频带布局，与未修改的 minimp3 在该路径有已知差异；证据范围见 [Layer III 说明](internal/layer3/README.md)。
 
@@ -169,6 +170,6 @@ let recoveries = stream.recoveries
 
 ## 许可证
 
-项目代码采用 [Apache-2.0](LICENSE)。解码实现参考固定版本的 minimp3；其原始代码采用 CC0-1.0，许可文本保留在 [`third_party/minimp3/LICENSE`](third_party/minimp3/LICENSE)。仓库中复制的上游测试向量来自该版本的 `vectors/`，逐项来源和 SHA-256 见 [`tests/corpus/manifest.json`](tests/corpus/manifest.json)；它们不属于本项目原创代码。
+项目代码采用 [Apache-2.0](LICENSE)。解码实现参考固定版本的 minimp3；其原始代码采用 CC0-1.0，许可文本保留在 [`third_party/minimp3/LICENSE`](third_party/minimp3/LICENSE)。仓库中复制的上游测试向量来自该版本的 `vectors/`，逐项来源和 SHA-256 见 [`tests/corpus/manifest.json`](tests/corpus/manifest.json) 及 [`tests/upstream_layer3_manifest.json`](tests/upstream_layer3_manifest.json)；它们不属于本项目原创代码。
 
 内置提示音由本项目合成，采用 Apache-2.0；来源和复现方法见[演示素材说明](examples/browser/SAMPLE.md)。

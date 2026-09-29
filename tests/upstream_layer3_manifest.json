@@ -1,0 +1,173 @@
+{
+  "schema": 1,
+  "upstream_commit": "ea99364f61c14656440e8d77e9c233ccf3124633",
+  "scope": "All pinned upstream l3- and M2L3_ .bit inputs; these are not all upstream test modes or ISO certification vectors.",
+  "inventory": [
+    "l3-compl.bit",
+    "l3-he_32khz.bit",
+    "l3-he_44khz.bit",
+    "l3-he_48khz.bit",
+    "l3-he_free.bit",
+    "l3-he_mode.bit",
+    "l3-hecommon.bit",
+    "l3-nonstandard-apetag.bit",
+    "l3-nonstandard-big-iscf.bit",
+    "l3-nonstandard-compl-sideinfo-bigvalues.bit",
+    "l3-nonstandard-compl-sideinfo-blocktype.bit",
+    "l3-nonstandard-compl-sideinfo-size.bit",
+    "l3-nonstandard-he_44_48khz.bit",
+    "l3-nonstandard-id3v1-apetag.bit",
+    "l3-nonstandard-id3v1.bit",
+    "l3-nonstandard-id3v2-only.bit",
+    "l3-nonstandard-id3v2.bit",
+    "l3-nonstandard-sideinfo-size.bit",
+    "l3-nonstandard-sin1k0db_lame_vbrtag.bit",
+    "l3-nonstandard-small.bit",
+    "l3-nonstandard-vbrtag-corrupted.bit",
+    "l3-nonstandard-vbrtag-empty.bit",
+    "l3-nonstandard-vbrtag-noframes.bit",
+    "l3-nonstandard-vbrtag-only.bit",
+    "l3-nonstandard-vbrtag-oob-read.bit",
+    "l3-si_block.bit",
+    "l3-si_huff.bit",
+    "l3-si.bit",
+    "l3-sin1k0db.bit",
+    "l3-test45.bit",
+    "l3-test46.bit",
+    "M2L3_bitrate_16_all.bit",
+    "M2L3_bitrate_22_all.bit",
+    "M2L3_bitrate_24_all.bit",
+    "M2L3_compl24.bit",
+    "M2L3_noise.bit"
+  ],
+  "extras": {
+    "l3-nonstandard-apetag": {
+      "bytes": 274,
+      "sha256": "9d1d76cb5ea14ba9d5ed102c8dab386155c597e230f2692c6427cc51b287aeb2",
+      "upstream_pcm_bytes": 2304,
+      "classification": "unsupported_ape_trailer",
+      "strict_error": "InvalidHeader(192)",
+      "compatible_error": "InvalidHeader(192)"
+    },
+    "l3-nonstandard-big-iscf": {
+      "bytes": 6678,
+      "sha256": "731c21eab0f289c80c7a21370ca58f64cda390bb795107222657cd16592a6e4b",
+      "upstream_pcm_bytes": null,
+      "classification": "bounded_free_format",
+      "strict_error": "FramingFailure(7, FreeFormatSearchLimit(2304))",
+      "compatible_error": "FramingFailure(7, FreeFormatSearchLimit(2304))"
+    },
+    "l3-nonstandard-id3v1-apetag": {
+      "bytes": 402,
+      "sha256": "c3b35b047bcba8bec560d464637e90479439ac4c4cc14d52958086d3edeadd20",
+      "upstream_pcm_bytes": 2304,
+      "classification": "unsupported_ape_trailer",
+      "strict_error": "InvalidHeader(192)",
+      "compatible_error": "InvalidHeader(192)"
+    },
+    "l3-nonstandard-id3v1": {
+      "bytes": 320,
+      "sha256": "9e573fd0d56b0f4e7546029abb4b02ba086ae9731b2fe1e4886c9eca09dfb330",
+      "upstream_pcm_bytes": 2304,
+      "classification": "tagged_audio",
+      "raw_reference": {
+        "sha256": "e3c15d073c09b5c427db263a9e6b27e33ea5d68756443f41522ffcd9edc7b4d9",
+        "sample_rate": 48000,
+        "channels": 1,
+        "sample_count": 1152,
+        "frame_count": 1,
+        "first_offset": 0,
+        "last_offset": 0,
+        "pcm_hashes": [1008016654, 2699611589]
+      }
+    },
+    "l3-nonstandard-id3v2-only": {
+      "bytes": 1856,
+      "sha256": "a4926652d84fb6107b117b06e4416fb8917a80fdc0ca910a54f33fb8aa02463a",
+      "upstream_pcm_bytes": 0,
+      "classification": "tag_only",
+      "strict_error": "NoAudio",
+      "compatible_error": "NoAudio"
+    },
+    "l3-nonstandard-id3v2": {
+      "bytes": 2048,
+      "sha256": "fc053ef8ce0ab53951eab8f2063491a0bd1d93c2da80fe49d749fb105b4015e8",
+      "upstream_pcm_bytes": 2304,
+      "classification": "tagged_audio",
+      "raw_reference": {
+        "sha256": "e3c15d073c09b5c427db263a9e6b27e33ea5d68756443f41522ffcd9edc7b4d9",
+        "sample_rate": 48000,
+        "channels": 1,
+        "sample_count": 1152,
+        "frame_count": 1,
+        "first_offset": 1856,
+        "last_offset": 1856,
+        "pcm_hashes": [1008016654, 2699611589]
+      }
+    },
+    "l3-nonstandard-sin1k0db_lame_vbrtag": {
+      "bytes": 132492,
+      "sha256": "c59cc31ed4cc3556f3c1aad35ec7860a56449a3a2ca16b6f29579f0ca7684b71",
+      "upstream_pcm_bytes": 1451520,
+      "classification": "tagged_audio_gapless_reference",
+      "raw_reference": {
+        "sha256": "7840558a35b36b9c6a0f48c8200fcf85e5ec385fed6c3c1830b79d287f8e7691",
+        "sample_rate": 44100,
+        "channels": 2,
+        "sample_count": 730368,
+        "frame_count": 317,
+        "first_offset": 0,
+        "last_offset": 132074,
+        "pcm_hashes": [1621726982, 1426228745]
+      }
+    },
+    "l3-nonstandard-vbrtag-empty": {
+      "bytes": 417,
+      "sha256": "ea9c2f207a3d8b468fcdb700df1069bc8d8640278fe8097277be69073463af9a",
+      "upstream_pcm_bytes": 0,
+      "classification": "raw_vbr_tag_frame",
+      "raw_reference": {
+        "sha256": "2d07a41ae992770085117e9815300bfd0730745883e60b24aaad5e69dfc087ae",
+        "sample_rate": 44100,
+        "channels": 2,
+        "sample_count": 2304,
+        "frame_count": 1,
+        "first_offset": 0,
+        "last_offset": 0,
+        "pcm_hashes": [1108046277, 0]
+      }
+    },
+    "l3-nonstandard-vbrtag-noframes": {
+      "bytes": 417,
+      "sha256": "b55e70173b6eb60b5a73cc9de2f350bd11d4f1f4a34c43c44887d61d03f15384",
+      "upstream_pcm_bytes": 0,
+      "classification": "raw_vbr_tag_frame",
+      "raw_reference": {
+        "sha256": "2d07a41ae992770085117e9815300bfd0730745883e60b24aaad5e69dfc087ae",
+        "sample_rate": 44100,
+        "channels": 2,
+        "sample_count": 2304,
+        "frame_count": 1,
+        "first_offset": 0,
+        "last_offset": 0,
+        "pcm_hashes": [1108046277, 0]
+      }
+    },
+    "l3-nonstandard-vbrtag-only": {
+      "bytes": 417,
+      "sha256": "4fdd2a072ac506767c2985a0312a24da21e339046fc3e42cb44b5451e452b9bc",
+      "upstream_pcm_bytes": 0,
+      "classification": "raw_vbr_tag_frame",
+      "raw_reference": {
+        "sha256": "2d07a41ae992770085117e9815300bfd0730745883e60b24aaad5e69dfc087ae",
+        "sample_rate": 44100,
+        "channels": 2,
+        "sample_count": 2304,
+        "frame_count": 1,
+        "first_offset": 0,
+        "last_offset": 0,
+        "pcm_hashes": [1108046277, 0]
+      }
+    }
+  }
+}

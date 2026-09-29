@@ -61,6 +61,8 @@ jobs:
           path: |
             target/reference/baseline.json
             target/iso-layer3/results.json
+            target/upstream-layer3-validation/results.json
+            target/upstream-layer3-validation/*.log
             target/robustness-validation/results.json
             target/robustness-validation/*.log
             target/matrix-validation/results.json

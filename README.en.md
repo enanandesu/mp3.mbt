@@ -14,6 +14,7 @@ Start with the [practical walkthrough: convert a recording to WAV and preview it
 - Long, short, and mixed blocks; CBR, VBR, ABR, bounded free-format, and bit reservoir.
 - Original sample rate and channel count are preserved. Stereo samples are interleaved left, right, left, right.
 - Xing frames, encoder delay, and padding are not removed. CRC fields are skipped but not checked.
+- Trailing ID3v1 and its TAG+ extension are skipped; APEv2 trailers are outside the current support boundary and may cause both modes to reject the input.
 - Strict mode rejects missing reservoir history, truncated input, and format changes. Compatible mode recovers only the four documented cases below. Corruption, history gaps after output, and sample-rate/version changes remain fatal.
 - The 8 kHz mixed-block path uses a bounded corrected frequency-band layout; its reference evidence is narrower than the regular corpus. See the [Layer III notes](internal/layer3/README.md).
 
@@ -119,6 +120,6 @@ Future demand may justify gapless trimming, CRC validation, seeking/indexing, fu
 
 ## License
 
-Project code is [Apache-2.0](LICENSE). The decoder is adapted from a pinned minimp3 revision, whose original code is CC0-1.0; its license is kept in [`third_party/minimp3/LICENSE`](third_party/minimp3/LICENSE). Mirrored upstream test vectors come from that revision's `vectors/` directory; [`tests/corpus/manifest.json`](tests/corpus/manifest.json) records their individual origins and SHA-256 hashes. They are not original project code.
+Project code is [Apache-2.0](LICENSE). The decoder is adapted from a pinned minimp3 revision, whose original code is CC0-1.0; its license is kept in [`third_party/minimp3/LICENSE`](third_party/minimp3/LICENSE). Mirrored upstream test vectors come from that revision's `vectors/` directory; [`tests/corpus/manifest.json`](tests/corpus/manifest.json) and [`tests/upstream_layer3_manifest.json`](tests/upstream_layer3_manifest.json) record their individual origins and SHA-256 hashes. They are not original project code.
 
 The bundled chime was synthesized for this project and is Apache-2.0; see [sample provenance and reproduction](examples/browser/SAMPLE.md).

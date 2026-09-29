@@ -17,6 +17,7 @@ import subprocess
 import sys
 
 from pcm_compare import compare, read_pcm
+from validate_iso_layer3 import pcm_hashes
 from validate_mpeg1 import (ROOT, BACKENDS, literal, run, snapshot_module,
                            build_native_adapter, to_s16)
 from verify_environment import verify
@@ -319,6 +320,17 @@ def verified_corpus(policy):
     return cases, applicable
 
 
+def full_upstream_normals(cases):
+    iso = json.loads((ROOT / "tests/iso_layer3_manifest.json").read_text(encoding="utf-8"))
+    readme_ids = {"l3-" + name.removesuffix(".bit") for name in iso["vector_names"]}
+    result = [case for case in cases.values()
+              if case["category"] == "normal" and case["origin"].startswith("minimp3@")
+              and case["id"] not in readme_ids]
+    assert len(readme_ids) == 11 and len(result) == 7, "Review changed upstream full-stream scope"
+    assert all("reference_pcm" in case for case in result)
+    return result
+
+
 def native_gate(executable, cases, applicable, policy):
     successes = []
     for case in applicable:
@@ -413,7 +425,7 @@ def eight_khz_structural_checks():
     return lines
 
 
-def generate_suite(representatives,policy):
+def generate_suite(representatives, full_upstream, policy):
     workspace = snapshot_module(output_root=OUT)
     # Reuse the same source snapshot and byte format as MPEG-1 verification.
     lines = ['///|','fn compatibility_bytes(chunks : Array[Bytes]) -> Bytes {','  let values : Array[Byte] = []','  for chunk in chunks { for value in chunk { values.push(value) } }','  Bytes::from_array(values)','}',
@@ -424,6 +436,30 @@ def generate_suite(representatives,policy):
         lines += ['///|',f'test "three-version full PCM and streaming {name}" {{','  let data = compatibility_bytes('+literal(case["path"].read_bytes())+')','  let expected = compatibility_bytes('+literal(case["pcm"].read_bytes())+')','  let audio = decode_all(data)',f'  assert_eq(audio.sample_rate, {meta["sample_rate"]})',f'  assert_eq(audio.channels, {meta["channels"]})',f'  assert_eq(audio.samples.length(), {meta["sample_count"]})','  let mut squared = 0.0','  let mut maximum = 0.0','  for i = 0; i < audio.samples.length(); i = i + 1 {','    let value = audio.samples[i].to_double()','    assert_true(!value.is_nan() && !value.is_inf())','    let error = (value - compatibility_float(expected, i).to_double()).abs()','    squared += error * error','    if error > maximum { maximum = error }','  }',f'  assert_true(maximum <= {policy["f32"]["max_abs_error"]})',f'  assert_true(squared / audio.samples.length().to_double() <= {policy["f32"]["max_rmse"]**2:.16e})',f'  assert_true(squared / audio.samples.length().to_double() <= {(32767/32768)**2*10**(-policy["f32"]["min_psnr_db"]/10):.16e})',f'  let offsets : Array[Int64] = {offsets}', '  for mode = 0; mode < 4; mode = mode + 1 { compatibility_fragmented(data, audio, offsets, mode) }','}']
     lines += eight_khz_structural_checks()
     (workspace/"integration_wbtest.mbt").write_text("\n".join(lines)+"\n",encoding="utf-8")
+    for case in full_upstream:
+        name = case["id"]
+        data = (ROOT / case["path"]).read_bytes()
+        pcm_path = ROOT / f"target/reference/{name}-f32-raw.pcm"
+        pcm = pcm_path.read_bytes()
+        meta = policy["expected"][name]["metadata"]
+        assert len(pcm) == meta["sample_count"] * 4
+        h1, h2 = pcm_hashes(read_pcm(pcm_path, "f32le"))
+        full_lines = ['///|', f'test "full upstream PCM {name}" {{',
+                      '  let data = compatibility_bytes('+literal(data)+')',
+                      '  let audio = decode_all(data)',
+                      f'  assert_eq(audio.sample_rate, {meta["sample_rate"]})',
+                      f'  assert_eq(audio.channels, {meta["channels"]})',
+                      f'  assert_eq(audio.samples.length(), {meta["sample_count"]})',
+                      '  let mut h1 = 2166136261U', '  let mut h2 = 0U',
+                      '  for sample in audio.samples {',
+                      '    let word = sample.reinterpret_as_uint()',
+                      '    h1 = (h1 ^ word) * 16777619U',
+                      '    h2 = h2 * 65599U + word',
+                      '  }',
+                      f'  assert_eq(h1, {h1}U)', f'  assert_eq(h2, {h2}U)', '}']
+        source = "\n".join(full_lines) + "\n"
+        assert len(source) < 2_000_000, f"Full-stream test source too large: {name}"
+        (workspace / f"upstream_full_{name}_wbtest.mbt").write_text(source, encoding="utf-8")
     trace_exe = OUT/"layer3_trace.exe"
     run(["gcc","-std=c99","-O2","-ffp-contract=off","-Wall","-Wextra","-Werror","tools/layer3_trace.c","-lm","-o",trace_exe])
     traces = [(ROOT/"tools/trace_check.mbt.in").read_text(encoding="utf-8")]
@@ -456,18 +492,19 @@ def main():
     policy = json.loads((ROOT/"tests/reference_policy.json").read_text())
     cases,applicable = verified_corpus(policy)
     representatives = prepare_representatives(cases,policy)
-    workspace = generate_suite(representatives,policy)
+    full_upstream = full_upstream_normals(cases)
+    workspace = generate_suite(representatives,full_upstream,policy)
     if args.prepare_only:
-        print(f"Prepared {len(representatives)} all-version PCM/checkpoint cases; all C traces equal unmodified decoder PCM. Seven additional 8-kHz mixed cases check structural streaming only, without an independent PCM oracle.")
+        print(f"Prepared {len(representatives)} representative PCM/checkpoint cases and {len(full_upstream)} additional complete upstream streams. Seven 8-kHz mixed cases check structural streaming only, without an independent PCM oracle.")
         return
     native_gate(build_native_adapter(api="decode_all",output_root=OUT),cases,applicable,policy)
     for backend in args.backends:
         run(["moon","test","--target",backend,"--release","--deny-warn"])
         run(["moon","-C",workspace,"test","--target",backend,"--release","--deny-warn"])
-    for validator in ("validate_iso_layer3", "validate_robustness", "validate_matrix"):
+    for validator in ("validate_iso_layer3", "validate_robustness", "validate_matrix", "validate_upstream_layer3"):
         extra = ["--require-all"] if validator == "validate_iso_layer3" else []
         run([sys.executable, f"tools/{validator}.py", *extra, "--backends", *args.backends])
-    print("All 24 complete compatible corpus files, reserved-header prefix, nine rates, free-format, 12/24-kHz LSF intensity/mixed and continuous C checkpoints passed. This suite checks 8-kHz mixed structurally; tools/verify_mixed_8000.py separately checks its documented subset against a narrowly patched independent decoder.")
+    print("All 24 complete compatible corpus files passed; seven of their upstream normal streams also passed complete four-backend PCM fingerprints. Reserved-header prefix, nine rates, free-format, 12/24-kHz LSF intensity/mixed and continuous C checkpoints passed. This suite checks 8-kHz mixed structurally; tools/verify_mixed_8000.py separately checks its documented subset against a narrowly patched independent decoder.")
 
 
 if __name__ == "__main__":

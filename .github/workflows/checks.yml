@@ -37,6 +37,8 @@ jobs:
           git diff --check
       - name: Run bounded malformed and chunked regression on all backends
         run: python3 tools/validate_robustness.py --portable-tools
+      - name: Verify 36 upstream identities and test 10 new inputs on all backends
+        run: python3 tools/validate_upstream_layer3.py --portable-tools
       - name: Test native WAV and JavaScript examples
         run: |
           python3 tools/test_mp3_to_wav.py
@@ -61,5 +63,7 @@ jobs:
             target/browser-test/*.png
             target/robustness-validation/results.json
             target/robustness-validation/*.log
+            target/upstream-layer3-validation/results.json
+            target/upstream-layer3-validation/*.log
           if-no-files-found: ignore
           retention-days: 7
