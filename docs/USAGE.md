@@ -4,7 +4,7 @@
 
 假设你有一段录音或播客的 MP3，需要先确认内容，再把 PCM 交给剪辑软件或自己的分析程序。本例用仓库自带的短提示音走完流程；之后只需换成自己的文件路径。
 
-[示例音频](../examples/browser/sample.mp3) 是原创数学合成的 3 秒三音提示音，采用 44.1 kHz 双声道、128 kbps CBR，文件大小 48483 字节；按项目 Apache-2.0 许可提供，不含外部录音。需要重新生成时可运行 [生成脚本](../tools/generate_demo_audio.py)。
+[示例音频](../examples/browser/sample.mp3) 是原创数学合成的 3 秒三音提示音，采用 44.1 kHz 双声道、128 kbps CBR，文件大小 48483 字节；按项目 Apache-2.0 许可提供，不含外部录音。需要重新生成时，在完整仓库检出中运行 [生成脚本](https://github.com/enanandesu/mp3.mbt/blob/main/tools/generate_demo_audio.py)。
 
 MP3→WAV 命令和浏览器页面都使用本库解码，文件不会上传到远端。按下面两步即可完成转换与试听。
 

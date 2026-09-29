@@ -62,7 +62,7 @@ The command streams input through the MoonBit decoder and writes 16-bit little-e
 
 ```sh
 moon build examples/browser --target js --release
-python -m http.server 9010
+python -m http.server 9010 --bind 127.0.0.1
 ```
 
 Open [the local demo](http://127.0.0.1:9010/examples/browser/), click **Load demo audio** or select/drop your own MP3, then press **Play**. You can pause, seek, adjust volume, and view its waveform. The MoonBit JS build produces PCM; Web Audio only plays that PCM. Files stay in the browser.
@@ -111,6 +111,8 @@ let recoveries = stream.recoveries
 | `he_mode.bit` | Preserve each `PcmFrame.channels` and record transitions. `decode_frames` returns a frame array; `decode_all` continues to reject channel changes. |
 
 Strict PCM success, strict expected rejection, and compatible complete PCM success are separate acceptance results. Complete PCM must meet the frozen scalar minimp3 f32 and supplied s16 reference rules. The 11 vectors are the pinned minimp3 README's ISO subset, not the complete official ISO test package or certification.
+
+All 36 relevant Layer III inputs from the pinned minimp3 revision are included in the local acceptance gates. Normal-stream PCM comparisons, malformed-input contracts, and expected rejections are reported separately; a rejection is not PCM parity. See the [test results](docs/TEST_RESULTS.md).
 
 ## Maintenance and future work
 

@@ -19,7 +19,7 @@
 
 ## ISO 子集与恢复
 
-[`tests/iso_layer3_manifest.json`](../tests/iso_layer3_manifest.json) 固定 minimp3 提交 `ea99364f61c14656440e8d77e9c233ccf3124633` README 表中的 11 个名称；脚本核对清单、上游来源和输入/随附 PCM 哈希。新参考适配器 [`tools/reference_frames.c`](../tools/reference_frames.c) 调用未修改的 minimp3，逐帧记录格式，允许保留混合声道；不修改第三方实现。
+[`tests/iso_layer3_manifest.json`](../tests/iso_layer3_manifest.json) 固定 minimp3 提交 `ea99364f61c14656440e8d77e9c233ccf3124633` README 表中的 11 个名称；脚本核对清单、上游来源和输入/随附 PCM 哈希。仓库中的参考适配器 [`tools/reference_frames.c`](https://github.com/enanandesu/mp3.mbt/blob/main/tools/reference_frames.c) 调用未修改的 minimp3，逐帧记录格式，允许保留混合声道；不修改第三方实现。
 
 | 向量 | 严格模式 | 兼容 f32 RMSE | 随附 s16 PSNR | 恢复记录数 |
 | --- | --- | ---: | ---: | ---: |

@@ -6,7 +6,7 @@
 
 | 工作流 | 触发方式 | 验证内容 |
 | --- | --- | --- |
-| `.github/workflows/checks.yml` | push、pull request、手动 | Ubuntu 24.04 上四后端 check/test、格式、固定异常输入及分块模糊回归、36 项固定上游 Layer III 清单及其中新增 10 项的便携检查、MP3→WAV、JS 桥接、Chrome 交互测试 |
+| `.github/workflows/checks.yml` | push、pull request、手动 | Ubuntu 24.04 上四后端 check/build/test、格式、固定异常输入及分块模糊回归、36 项固定上游 Layer III 清单及其中新增 10 项的便携检查、MP3→WAV、JS 桥接、Chrome 交互测试 |
 | `.github/workflows/reference.yml` | 手动 `workflow_dispatch` | 完整工具链哈希校验、固定 PCM 与 11 项 minimp3 ISO 子集、新增上游输入的完整参考验收、原有另 7 项完整流的四后端 PCM 指纹、异常输入、码率与声道矩阵、示例、性能和内存 |
 
 完整参考工作流要求已经配置带有 `self-hosted`、`X64`、`mp3-reference` 及所选 `Windows` 或 `Linux` 标签的 runner。自动 push/PR 不依赖该 runner，也不会因为尚未注册 runner 而排队等待。工作流只读取仓库并上传测试结果，不发布包。两套工作流使用固定提交 SHA 的 GitHub Actions。

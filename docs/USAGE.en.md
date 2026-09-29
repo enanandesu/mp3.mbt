@@ -4,7 +4,7 @@
 
 Suppose you have an MP3 recording or podcast and want to check its contents, then pass the PCM to an editor or your own analysis program. This walkthrough uses the short bundled chime. Replace its path with your own recording once the example works.
 
-The [sample audio](../examples/browser/sample.mp3) is an original, mathematically synthesized three-second, three-tone chime: 44.1 kHz stereo, 128 kbps CBR, and 48483 bytes. It is provided under the project's Apache-2.0 license and contains no external recording. A [generator script](../tools/generate_demo_audio.py) is included for regeneration.
+The [sample audio](../examples/browser/sample.mp3) is an original, mathematically synthesized three-second, three-tone chime: 44.1 kHz stereo, 128 kbps CBR, and 48483 bytes. It is provided under the project's Apache-2.0 license and contains no external recording. The [generator script](https://github.com/enanandesu/mp3.mbt/blob/main/tools/generate_demo_audio.py) is available in a full repository checkout for regeneration.
 
 Both the MP3-to-WAV command and the browser page decode with this library. Neither uploads your files. Follow the two steps below to convert and preview the sample.
 

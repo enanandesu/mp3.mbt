@@ -42,7 +42,7 @@ moon run examples/mp3-to-wav --target native --release -- input.mp3 output.wav
 
 ```sh
 moon build examples/browser --target js --release
-python -m http.server 9010
+python -m http.server 9010 --bind 127.0.0.1
 ```
 
 打开 [本地浏览器示例](http://127.0.0.1:9010/examples/browser/)，点击 **Load demo audio** 载入内置提示音，或选择、拖入自己的 MP3，再点击 **Play**。MoonBit 的 JS 后端先解码为 PCM，再交给 Web Audio 播放；页面提供播放、暂停、进度、音量和波形。示例不调用浏览器原生 MP3 解码，也不上传文件。
@@ -161,6 +161,8 @@ let recoveries = stream.recoveries
 | `he_mode.bit` | 保留每个 `PcmFrame.channels` 并记录声道变化；整段用 `decode_frames` 返回逐帧数组，`decode_all` 仍拒绝声道变化。 |
 
 验收分别统计严格模式的完整 PCM 通过与预期拒绝，以及兼容模式的完整 PCM 通过。完整 PCM 需同时符合固定 minimp3 浮点参考及随附 s16 参考的冻结规则。该清单是 minimp3 README 的 11 项 ISO 子集，不是完整 ISO 官方认证。
+
+固定 minimp3 提交中 36 个相关 Layer III 输入已全部进入本地验收门禁，按正常流 PCM 对照、异常输入契约和预期拒绝分别统计；预期拒绝不算 PCM 一致。逐组结果见[测试结果](docs/TEST_RESULTS.md)。
 
 ## 维护与后续方向
 

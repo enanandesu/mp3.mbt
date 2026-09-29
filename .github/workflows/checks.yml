@@ -25,12 +25,13 @@ jobs:
           key: linux-x64-tools-${{ hashFiles('tools/setup_ci_linux.py') }}
       - name: Install pinned MoonBit, core, and Node
         run: python3 tools/setup_ci_linux.py
-      - name: Check, test, and format all four backends
+      - name: Check, build, test, and format all four backends
         run: |
           set -euo pipefail
           moon fmt --check
           for backend in native wasm wasm-gc js; do
             moon check --target "$backend" --deny-warn
+            moon build --target "$backend" --release --deny-warn
             moon test --target "$backend" --release --deny-warn
           done
           python3 -m unittest discover -s tools -p 'test_*.py' -v
